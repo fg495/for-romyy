@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Het spijt me</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Pure #000000 background, ultra-minimalist dark flow */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            color: #ededed;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            font-family: Georgia, "Times New Roman", Times, serif;
+        }
+
+        /* Smooth opacity fade transitions between pages */
+        .step-page {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #000000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 750ms ease;
+            z-index: 10;
+        }
+
+        .step-page.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Minimal thin-border next button */
+        .minimal-next-btn {
+            font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 0.875rem;
+            letter-spacing: 0.08em;
+            color: rgba(237, 237, 237, 0.85);
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            padding: 0.625rem 1.5rem;
+            transition: border-color 250ms ease, color 250ms ease, background-color 250ms ease;
+            cursor: pointer;
+        }
+
+        .minimal-next-btn:hover {
+            border-color: rgba(255, 255, 255, 0.65);
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.04);
+        }
+
+        .minimal-next-btn:active {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="bg-[#000000] text-[#ededed] select-none">
+
+    <!-- PAGE 1: Dutch Apology (British fancy phrasing) -->
+    <main id="page1" class="step-page active px-6 text-center" aria-hidden="false">
+        <div class="max-w-xl mx-auto flex flex-col items-center">
+            <p class="text-xl sm:text-2xl md:text-[26px] leading-relaxed font-normal tracking-wide text-[#ededed]">
+                Het spijt me, vergeef me alstublieft voor mijn buitengewoon dwaze en volstrekt onnozele misstap.
+            </p>
+            <button id="nextToPage2" type="button" class="minimal-next-btn mt-12 rounded-sm">
+                next &rarr;
+            </button>
+        </div>
+    </main>
+
+    <!-- PAGE 2: Promise -->
+    <section id="page2" class="step-page px-6 text-center" aria-hidden="true">
+        <div class="max-w-xl mx-auto flex flex-col items-center">
+            <p class="text-xl sm:text-2xl md:text-[26px] leading-relaxed font-normal tracking-wide text-[#ededed]">
+                I promise I won't do it again.
+            </p>
+            <button id="nextToPage3" type="button" class="minimal-next-btn mt-12 rounded-sm">
+                next &rarr;
+            </button>
+        </div>
+    </section>
+
+    <!-- PAGE 3: Full-Screen Glowing Neon Pink Text-Particle Heart -->
+    <section id="page3" class="step-page" aria-hidden="true">
+        <canvas id="heartCanvas"></canvas>
+    </section>
+
+    <!-- PERSISTENT MINIMAL DARK SPOTIFY BAR ("Not Allowed" by Kappa) -->
+    <footer id="spotifyBar"
+        class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md flex flex-col items-center font-sans">
+        
+        <!-- Compact Official Dark Spotify Embed Container (shown when Track ID or URL is provided) -->
+        <div id="spotifyEmbedWrap" class="hidden w-full mb-2">
+            <iframe id="spotifyIframe"
+                style="border-radius: 10px;"
+                width="100%"
+                height="80"
+                frameborder="0"
+                allowfullscreen=""
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                loading="lazy"
+                title="Spotify Player - Not Allowed by Kappa">
+            </iframe>
+        </div>
+
+        <!-- Inline Paste-URL Drawer (hidden until "Embed link" is clicked) -->
+        <div id="spotifyLinkInputWrap"
+            class="hidden w-full mb-2 flex items-center gap-1.5 bg-[#080808] border border-white/15 px-2.5 py-1.5 rounded-sm">
+            <input id="spotifyUrlInput" type="text"
+                placeholder="Paste Spotify track URL (open.spotify.com/track/...)"
+                class="flex-1 bg-transparent text-xs text-[#ededed] placeholder-white/35 focus:outline-none">
+            <button id="applySpotifyUrlBtn" type="button"
+                class="text-[11px] text-white/80 hover:text-white border border-white/20 px-2 py-0.5 rounded-sm transition-colors cursor-pointer">
+                Load
+            </button>
+        </div>
+
+        <!-- Minimal Dark Audio Pill -->
+        <div class="w-full flex items-center justify-between gap-3 px-3.5 py-2 bg-[#050505]/95 border border-white/15 rounded-sm text-xs text-white/75">
+            <a href="https://open.spotify.com/search/Not%20Allowed%20Kappa"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center gap-2 hover:text-white transition-colors truncate"
+                title="Open Not Allowed by Kappa on Spotify">
+                <!-- Minimal Spotify Icon -->
+                <svg class="w-3.5 h-3.5 shrink-0 text-[#1DB954]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+                </svg>
+                <span class="truncate tracking-wide">Not Allowed — Kappa</span>
+            </a>
+
+            <div class="flex items-center gap-2.5 shrink-0 text-[11px]">
+                <a href="https://open.spotify.com/search/Not%20Allowed%20Kappa"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-white/55 hover:text-white transition-colors">
+                    Spotify &nearr;
+                </a>
+                <span class="text-white/20">|</span>
+                <button id="toggleEmbedInputBtn" type="button"
+                    class="text-white/55 hover:text-white transition-colors cursor-pointer">
+                    Embed link
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * Optional: Paste a Spotify Track ID here (e.g. "4cOdK2wGLETKBW3PvgPWqT")
+         * to automatically load the compact dark Spotify mini-player on page load.
+         */
+        const SPOTIFY_TRACK_ID = "";
+
+        (function () {
+            // Step Navigation Elements
+            const page1 = document.getElementById('page1');
+            const page2 = document.getElementById('page2');
+            const page3 = document.getElementById('page3');
+            const nextToPage2 = document.getElementById('nextToPage2');
+            const nextToPage3 = document.getElementById('nextToPage3');
+
+            // Spotify Elements
+            const spotifyEmbedWrap = document.getElementById('spotifyEmbedWrap');
+            const spotifyIframe = document.getElementById('spotifyIframe');
+            const toggleEmbedInputBtn = document.getElementById('toggleEmbedInputBtn');
+            const spotifyLinkInputWrap = document.getElementById('spotifyLinkInputWrap');
+            const spotifyUrlInput = document.getElementById('spotifyUrlInput');
+            const applySpotifyUrlBtn = document.getElementById('applySpotifyUrlBtn');
+
+            // Heart Canvas Elements
+            const canvas = document.getElementById('heartCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const state = {
+                currentStep: 1,
+                heartActive: false,
+                width: window.innerWidth,
+                height: window.innerHeight,
+                dpr: Math.min(window.devicePixelRatio || 1, 2),
+                centerX: window.innerWidth / 2,
+                centerY: window.innerHeight / 2,
+                baseScale: 15,
+                startTime: performance.now(),
+                phrases: ["I'M SORRY", "I MISS YOU"],
+                pointer: {
+                    x: -9999,
+                    y: -9999,
+                    active: false,
+                    radius: 130
+                }
+            };
+
+            let particles = [];
+
+            /**
+             * Extracts a 22-character Spotify Track ID from a track URL or raw ID
+             */
+            function extractSpotifyTrackId(input) {
+                if (!input) return null;
+                const trimmed = input.trim();
+                const urlMatch = trimmed.match(/track\/([a-zA-Z0-9]{22})/);
+                if (urlMatch && urlMatch[1]) return urlMatch[1];
+                const rawMatch = trimmed.match(/^([a-zA-Z0-9]{22})$/);
+                if (rawMatch && rawMatch[1]) return rawMatch[1];
+                return null;
+            }
+
+            /**
+             * Renders the compact dark Spotify embed player (theme=0, height 80px)
+             */
+            function loadSpotifyEmbed(trackId) {
+                if (!trackId) return;
+                spotifyIframe.src = `https://open.spotify.com/embed/track/${trackId}?utm_source=generator&theme=0`;
+                spotifyEmbedWrap.classList.remove('hidden');
+                spotifyLinkInputWrap.classList.add('hidden');
+                toggleEmbedInputBtn.textContent = 'Change link';
+            }
+
+            // Initialize Spotify embed if SPOTIFY_TRACK_ID is configured
+            if (SPOTIFY_TRACK_ID) {
+                const initialId = extractSpotifyTrackId(SPOTIFY_TRACK_ID);
+                if (initialId) loadSpotifyEmbed(initialId);
+            }
+
+            toggleEmbedInputBtn.addEventListener('click', () => {
+                spotifyLinkInputWrap.classList.toggle('hidden');
+                if (!spotifyLinkInputWrap.classList.contains('hidden')) {
+                    spotifyUrlInput.focus();
+                }
+            });
+
+            applySpotifyUrlBtn.addEventListener('click', () => {
+                const id = extractSpotifyTrackId(spotifyUrlInput.value);
+                if (id) {
+                    loadSpotifyEmbed(id);
+                } else {
+                    spotifyUrlInput.value = '';
+                    spotifyUrlInput.placeholder = 'Invalid link — paste open.spotify.com/track/...';
+                }
+            });
+
+            spotifyUrlInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applySpotifyUrlBtn.click();
+                }
+            });
+
+            /**
+             * Smoothly transitions between Page 1, Page 2, and Page 3
+             */
+            function goToStep(stepNumber) {
+                state.currentStep = stepNumber;
+
+                [page1, page2, page3].forEach((el, idx) => {
+                    const isTarget = (idx + 1) === stepNumber;
+                    el.classList.toggle('active', isTarget);
+                    el.setAttribute('aria-hidden', String(!isTarget));
+                });
+
+                if (stepNumber === 3) {
+                    handleResize();
+                    buildHeartParticles();
+                    state.startTime = performance.now();
+                    state.heartActive = true;
+                }
+            }
+
+            nextToPage2.addEventListener('click', () => goToStep(2));
+            nextToPage3.addEventListener('click', () => goToStep(3));
+
+            /**
+             * Parametric heart curve:
+             * x = 16 * sin^3(t)
+             * y = -(13 * cos(t) - 5 * cos(2t) - 2 * cos(3t) - cos(4t))
+             */
+            function getHeartPoint(t) {
+                const sinT = Math.sin(t);
+                const x = 16 * Math.pow(sinT, 3);
+                const y = -(
+                    13 * Math.cos(t) -
+                    5 * Math.cos(2 * t) -
+                    2 * Math.cos(3 * t) -
+                    Math.cos(4 * t)
+                );
+                return { x, y };
+            }
+
+            function easeOutCubic(x) {
+                return 1 - Math.pow(1 - x, 3);
+            }
+
+            /**
+             * Builds the dense, multi-layered concentric text-particle heart:
+             * - Tightly packed luminous outer contour
+             * - 7 concentric inner heart rings (scale 0.94 down to 0.25)
+             * - Drifting interior text particles
+             */
+            function buildHeartParticles() {
+                particles = [];
+                const isMobile = state.width < 640;
+                const densityFactor = isMobile ? 0.72 : 1.0;
+                const activePhrases = state.phrases;
+
+                // 1. Tightly packed, luminous outer heart contour
+                const outerCount = Math.round(140 * densityFactor);
+                for (let i = 0; i < outerCount; i++) {
+                    const t = (i / outerCount) * Math.PI * 2;
+                    const pt = getHeartPoint(t);
+                    const phrase = activePhrases[i % activePhrases.length];
+
+                    particles.push({
+                        hx: pt.x + (Math.random() - 0.5) * 0.32,
+                        hy: pt.y + (Math.random() - 0.5) * 0.32,
+                        ringScale: 1.0,
+                        layerType: 'outer',
+                        text: phrase,
+                        baseAlpha: 0.74 + Math.random() * 0.26,
+                        fontSize: isMobile ? 10 : 12,
+                        colorVariant: i % 2, // 0: #ff66b3, 1: #ff4da6
+                        delay: (i / outerCount) * 800,
+                        duration: 950 + Math.random() * 350,
+                        phase: Math.random() * Math.PI * 2,
+                        driftAmp: 0.14
+                    });
+                }
+
+                // 2. 7 concentric inner heart rings (scale 0.94 down to 0.25)
+                const innerRings = [
+                    { scale: 0.94, count: 108, alpha: 0.62, size: 11.5 },
+                    { scale: 0.85, count: 90,  alpha: 0.54, size: 11.0 },
+                    { scale: 0.75, count: 74,  alpha: 0.48, size: 10.5 },
+                    { scale: 0.64, count: 58,  alpha: 0.42, size: 10.5 },
+                    { scale: 0.52, count: 42,  alpha: 0.38, size: 10.0 },
+                    { scale: 0.39, count: 28,  alpha: 0.35, size: 10.0 },
+                    { scale: 0.25, count: 16,  alpha: 0.34, size: 10.0 }
+                ];
+
+                innerRings.forEach((ring, rIdx) => {
+                    const count = Math.max(10, Math.round(ring.count * densityFactor));
+                    for (let i = 0; i < count; i++) {
+                        const t = ((i + rIdx * 0.37) / count) * Math.PI * 2;
+                        const pt = getHeartPoint(t);
+                        const phrase = activePhrases[(i + rIdx) % activePhrases.length];
+
+                        particles.push({
+                            hx: pt.x + (Math.random() - 0.5) * 0.52,
+                            hy: pt.y + (Math.random() - 0.5) * 0.52,
+                            ringScale: ring.scale,
+                            layerType: 'ring',
+                            text: phrase,
+                            baseAlpha: ring.alpha * (0.82 + Math.random() * 0.32),
+                            fontSize: isMobile ? Math.max(9.5, ring.size - 1.5) : ring.size,
+                            colorVariant: (i + rIdx) % 2,
+                            delay: 100 + rIdx * 80 + Math.random() * 520,
+                            duration: 950 + Math.random() * 450,
+                            phase: Math.random() * Math.PI * 2,
+                            driftAmp: 0.22
+                        });
+                    }
+                });
+
+                // 3. Drifting interior text particles
+                const interiorCount = Math.round(95 * densityFactor);
+                for (let i = 0; i < interiorCount; i++) {
+                    const t = Math.random() * Math.PI * 2;
+                    const radialScale = 0.26 + Math.pow(Math.random(), 0.72) * 0.7;
+                    const pt = getHeartPoint(t);
+                    const phrase = activePhrases[i % activePhrases.length];
+
+                    particles.push({
+                        hx: pt.x + (Math.random() - 0.5) * 1.1,
+                        hy: pt.y + (Math.random() - 0.5) * 1.1,
+                        ringScale: radialScale,
+                        layerType: 'interior',
+                        text: phrase,
+                        baseAlpha: 0.26 + Math.random() * 0.34,
+                        fontSize: isMobile ? 9.5 : 10.5,
+                        colorVariant: i % 2,
+                        delay: 180 + Math.random() * 720,
+                        duration: 1050 + Math.random() * 500,
+                        phase: Math.random() * Math.PI * 2,
+                        driftAmp: 0.36
+                    });
+                }
+            }
+
+            /**
+             * Handles viewport resizing and retina DPR scaling
+             */
+            function handleResize() {
+                state.width = window.innerWidth;
+                state.height = window.innerHeight;
+                state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                canvas.width = state.width * state.dpr;
+                canvas.height = state.height * state.dpr;
+                ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+
+                state.centerX = state.width / 2;
+                const minDim = Math.min(state.width, state.height);
+                // Slightly offset upward to leave clean room for the persistent Spotify bar
+                state.centerY = state.height / 2 - minDim * 0.02;
+
+                const usableDim = Math.min(state.width * 0.86, state.height * 0.78);
+                state.baseScale = usableDim / 35;
+
+                state.pointer.radius = Math.max(95, Math.min(155, minDim * 0.22));
+            }
+
+            /**
+             * Main 60fps Canvas Render Loop on pure #000000 background
+             */
+            function animate(now) {
+                if (state.heartActive) {
+                    const elapsed = now - state.startTime;
+                    const timeSec = now * 0.001;
+
+                    // Pure #000000 background
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.fillStyle = '#000000';
+                    ctx.fillRect(0, 0, state.width, state.height);
+
+                    // Gentle double-beat ("lub-dub") heartbeat pulse
+                    const beatCycle = timeSec * Math.PI * 1.65;
+                    const lub = Math.pow(Math.max(0, Math.sin(beatCycle)), 14);
+                    const dub = Math.pow(Math.max(0, Math.sin(beatCycle - 0.52)), 18) * 0.55;
+                    const pulseTotal = lub + dub;
+
+                    // Additive blending creates natural white-pink (#ffe6f2) highlights where labels overlap
+                    ctx.globalCompositeOperation = 'lighter';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+
+                    for (let i = 0; i < particles.length; i++) {
+                        const p = particles[i];
+
+                        const rawProgress = (elapsed - p.delay) / p.duration;
+                        if (rawProgress <= 0) continue;
+
+                        const progress = Math.min(1, rawProgress);
+                        const eased = easeOutCubic(progress);
+
+                        // Heartbeat scale expansion
+                        const beatScale = 1 + pulseTotal * 0.048 * (0.85 + p.ringScale * 0.25);
+                        const currentScale = state.baseScale * p.ringScale * beatScale;
+
+                        // Ambient floating drift
+                        const driftX = Math.cos(timeSec * 1.35 + p.phase) * p.driftAmp;
+                        const driftY = Math.sin(timeSec * 1.65 + p.phase) * p.driftAmp;
+
+                        const targetX = state.centerX + (p.hx + driftX) * currentScale;
+                        const targetY = state.centerY + (p.hy + driftY) * currentScale;
+
+                        // Smooth center-outward particle assembly
+                        let x = state.centerX + (targetX - state.centerX) * eased;
+                        let y = state.centerY + (targetY - state.centerY) * eased;
+
+                        // Interactive mouse/touch ripple disturbance
+                        let hoverBoost = 0;
+                        if (state.pointer.active) {
+                            const dx = x - state.pointer.x;
+                            const dy = y - state.pointer.y;
+                            const distSq = dx * dx + dy * dy;
+                            const maxR = state.pointer.radius;
+
+                            if (distSq < maxR * maxR && distSq > 0.01) {
+                                const dist = Math.sqrt(distSq);
+                                const falloff = 1 - dist / maxR;
+                                const push = Math.sin(falloff * Math.PI) * 18;
+                                x += (dx / dist) * push;
+                                y += (dy / dist) * push;
+                                hoverBoost = falloff;
+                            }
+                        }
+
+                        // Subtle ambient shimmer & opacity
+                        const shimmer = 0.84 + 0.16 * Math.sin(timeSec * 2.4 + p.phase);
+                        const fadeIn = Math.min(1, progress * 1.6);
+                        const alpha = Math.min(1, (p.baseAlpha * shimmer + hoverBoost * 0.55) * fadeIn);
+
+                        // Glowing neon pink (#ff66b3 / #ff4da6) with bright white-pink (#ffe6f2) highlights
+                        let fillColor;
+                        if (hoverBoost > 0.35 || (p.layerType === 'outer' && shimmer > 0.985)) {
+                            fillColor = '#ffe6f2';
+                        } else if (p.colorVariant === 0) {
+                            fillColor = '#ff66b3';
+                        } else {
+                            fillColor = '#ff4da6';
+                        }
+
+                        const fontSize = (p.fontSize * (1 + hoverBoost * 0.15)).toFixed(1);
+                        ctx.font = `700 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+                        ctx.fillStyle = fillColor;
+
+                        if (p.layerType === 'outer' || hoverBoost > 0.15) {
+                            ctx.shadowColor = hoverBoost > 0.35 ? '#ffe6f2' : '#ff4da6';
+                            ctx.shadowBlur = 9 + pulseTotal * 5 + hoverBoost * 8;
+                        } else {
+                            ctx.shadowBlur = 0;
+                        }
+
+                        ctx.globalAlpha = alpha;
+                        ctx.fillText(p.text, x, y);
+                    }
+
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.globalAlpha = 1;
+                    ctx.shadowBlur = 0;
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            // Pointer & Touch Ripple Listeners for Page 3 Canvas
+            function updatePointer(clientX, clientY) {
+                state.pointer.x = clientX;
+                state.pointer.y = clientY;
+                state.pointer.active = true;
+            }
+
+            canvas.addEventListener('mousemove', (e) => {
+                updatePointer(e.clientX, e.clientY);
+            }, { passive: true });
+
+            canvas.addEventListener('mouseleave', () => {
+                state.pointer.active = false;
+            });
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 0) {
+                    updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+
+            canvas.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) {
+                    updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+
+            canvas.addEventListener('touchend', () => {
+                state.pointer.active = false;
+            });
+
+            window.addEventListener('resize', () => {
+                handleResize();
+                if (state.heartActive) {
+                    buildHeartParticles();
+                }
+            });
+
+            window.onload = function () {
+                handleResize();
+                requestAnimationFrame(animate);
+            };
+        })();
+    </script>
+</body>
+</html>
